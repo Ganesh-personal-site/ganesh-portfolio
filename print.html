@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume and Bio-data</title>
+
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 20mm;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: white;
+            color: black;
+            font-size: 11pt;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        * {
+            color: black !important;
+            background: white !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+        }
+
+        .print-document {
+            width: 100%;
+        }
+
+        .print-document h1 {
+            text-align: center;
+            font-size: 20pt;
+            margin-bottom: 20px;
+        }
+
+        .print-document h2 {
+            font-size: 14pt;
+            border-bottom: 1px solid black;
+            padding-bottom: 4px;
+            margin-top: 20px;
+        }
+
+        .print-document h3 {
+            font-size: 12pt;
+        }
+
+        .print-document p,
+        .print-document li {
+            font-size: 11pt;
+        }
+
+        .print-document div,
+        .print-document section,
+        .print-document article {
+            display: block !important;
+            position: static !important;
+            width: auto !important;
+            height: auto !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+            transform: none !important;
+        }
+
+        .print-document ul {
+            padding-left: 25px;
+        }
+
+        #biodata-print {
+            break-before: page;
+            page-break-before: always;
+        }
+
+        @media screen {
+            body {
+                padding: 25px;
+            }
+
+            #print-status {
+                text-align: center;
+                font-weight: bold;
+            }
+        }
+        /* Hide profile photo in PDF */
+        @media print {
+    #biodata-print .bio-profile {
+        display: none !important;
+    }
+
+    #biodata-print .bio-avatar,
+    #biodata-print .bio-avatar img {
+        display: none !important;
+    }
+}
+    </style>
+</head>
+
+<body>
+
+    <p id="print-status">Preparing your documents...</p>
+
+    <div id="resume-print" class="print-document"></div>
+
+    <div id="biodata-print" class="print-document"></div>
+
+    <script>
+        async function loadDocuments() {
+            try {
+                const [resumeResponse, biodataResponse] =
+                    await Promise.all([
+                        fetch("resume.html"),
+                        fetch("biodata.html")
+                    ]);
+
+                if (!resumeResponse.ok || !biodataResponse.ok) {
+                    throw new Error("Could not load the documents.");
+                }
+
+                const resumeHTML = await resumeResponse.text();
+                const biodataHTML = await biodataResponse.text();
+
+                function extractContent(html) {
+                    const parser = new DOMParser();
+                    const documentPage = parser.parseFromString(
+                        html, "text/html"
+                    );
+
+                    const main = documentPage.querySelector("main");
+
+                    if (!main) {
+                        throw new Error("Main content not found.");
+                    }
+
+                    const content = main.cloneNode(true);
+
+                    content.querySelectorAll(
+                        "nav, footer, button, script, style"
+                    ).forEach(element => element.remove());
+                    // Remove profile photo and its container
+content.querySelectorAll(
+    ".bio-profile"
+).forEach(element => element.remove());
+
+content.querySelectorAll(
+    ".bio-avatar"
+).forEach(element => element.remove());
+
+                    return content.innerHTML;
+                }
+
+                document.getElementById("resume-print").innerHTML =
+                    extractContent(resumeHTML);
+
+                document.getElementById("biodata-print").innerHTML =
+                    extractContent(biodataHTML);
+
+                document.getElementById("print-status").remove();
+
+                setTimeout(() => {
+                    window.print();
+                }, 500);
+
+            } catch (error) {
+                document.getElementById("print-status").textContent =
+                    "Error loading documents. Please try again.";
+                console.error(error);
+            }
+        }
+
+        loadDocuments();
+    </script>
+
+</body>
+</html>
