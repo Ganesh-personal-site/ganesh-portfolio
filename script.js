@@ -245,3 +245,66 @@ async function printBothDocuments() {
 function printBothDocuments() {
     window.open("print.html", "_blank");
 }
+
+// Scroll Reveal Animation
+
+$(document).ready(function () {
+
+    function revealOnScroll() {
+
+        $(".reveal").each(function () {
+
+            let elementTop = $(this).offset().top;
+            let windowBottom = $(window).scrollTop() + $(window).height();
+
+            if (windowBottom > elementTop + 80) {
+                $(this).addClass("active");
+            }
+
+        });
+
+    }
+
+    $(window).on("scroll", revealOnScroll);
+
+    revealOnScroll();
+
+});
+
+/* Scroll Reveal for All Website Pages */
+
+$(document).ready(function () {
+
+    // Automatically select content from every page
+    $(
+        ".resume-heading, " +
+        ".resume-section, " +
+        ".resume-card, " +
+        ".skills-grid, " +
+        ".skill-item, " +
+        ".bio-profile, " +
+        ".bio-details, " +
+        ".contact-info, " +
+        ".contact-form-box"
+    ).addClass("reveal");
+
+    function revealOnScroll() {
+
+        $(".reveal").each(function () {
+
+            let elementTop = $(this).offset().top;
+            let windowBottom = $(window).scrollTop() + $(window).height();
+
+            if (windowBottom > elementTop + 80) {
+                $(this).addClass("active");
+            }
+
+        });
+
+    }
+
+    $(window).on("scroll", revealOnScroll);
+
+    revealOnScroll();
+
+});
